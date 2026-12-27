@@ -16,6 +16,9 @@ rules. In eight days of data the rules were broken four times:
 | L018, L021, L022, L024–L027 | Ngoc Anh has 7 bookings on Fri 6 March. The limit is 6 |
 | L032 | A lesson on Mon 9 March, "moved from Sunday". The Sunday booking is not in the export |
 
+L034 looks like a typing slip. It repeats L002 from the week before, with only the tutor changed, and that
+tutor was free. I still hold it for Mai to confirm.
+
 L009 and L010 look like a clash but are Mai's exam pair. L005 and L017 were cancelled on the day, after
 the tutor had been told.
 
@@ -23,8 +26,10 @@ the tutor had been told.
 
 1. **Are exam pairs allowed?** You sell one-to-one. *If no,* I remove the pair endpoint and column.
 2. **Is a pair one or two of a tutor's 6 bookings?** I count two. *If one,* partners take no place.
-3. **May anyone approve a seventh booking?** *If yes,* I need logins and a recorded approval.
-4. **If one of a pair cancels, does the other still pay half?** *If no,* the price must follow the pair.
+3. **Is the limit of 6 about bookings or hours?** Six 90-minute lessons are 9 hours and allowed. Ngoc Anh's
+   seven were 7 hours and are not. *If hours,* the numbered places become a total of minutes.
+4. **If a family cancels in time but the tutor was never told, who pays for the trip?** *If the centre,* I must
+   record when each tutor was told.
 5. **Is a late move charged like a late cancellation?** *If no,* families can move first, then cancel.
 6. **Who covers for Mai?** *If someone new,* logins come before messaging.
 
@@ -41,6 +46,8 @@ the tutor had been told.
 **Assumptions I invented**
 
 - Today is **Thursday 5 March 2026, 17:00**, just after Friday's schedule became final.
+- The export was taken on 10 March, so it may include changes made after my "today". It does not say when
+  each row was edited, so I load the rows as they are.
 - Lessons run from 09:00 to 21:30, the hours in the export. The brief gives none.
 - The same name means the same student. With nearly 200 families, that will eventually be wrong.
 - If the tutor is sick, the family does not pay.
@@ -140,6 +147,8 @@ when notice was given, so charges and tutor pay can be worked out later.
 
 - "The tutor was told" is assumed from the 16:00 cut-off. Nothing records a message being sent.
 - A late cancellation is marked as charged, but the tool does not say that the tutor is still paid.
+- For a 09:00 lesson, free cancellation ends at 05:00 and Mai starts at 07:00. Until families can cancel
+  without her, no message will reach that tutor in time.
 - A held row cannot be settled in the tool, and it does not hold its slot.
 - Moving a pair takes three steps. Forget to cancel the second student and they keep both lessons.
 - Students and tutors can only be added through the import.
