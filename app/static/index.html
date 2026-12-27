@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bright Path lesson schedule and change register.">
+  <title>Bright Path Scheduling</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/schedule.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="/" aria-label="Bright Path, scheduling home"><span class="brand-mark" aria-hidden="true">BP</span><span>Bright Path<small>LEARNING CENTRE</small></span></a>
+      <a class="api-link" href="/docs">API docs <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="cover" aria-labelledby="title">
+      <div><p class="eyebrow"><span class="dot"></span> FRONT DESK / DA NANG TIME</p><h1 id="title">Schedule.</h1><p class="intro">Book, move and cancel lessons, and see every change.</p></div>
+      <button class="primary" id="new" type="button" disabled><span aria-hidden="true">＋</span> Book a lesson</button>
+    </section>
+    <p class="visually-hidden" id="announce" role="status"></p>
+    <div id="flash" class="flash" hidden></div>
+    <section class="ledger" aria-labelledby="date-heading">
+      <div class="ledger-head">
+        <div><p class="eyebrow"><span id="day-state">DAILY SCHEDULE</span></p><h2 id="date-heading">Loading schedule…</h2><p id="final" class="sub"></p></div>
+        <div class="date-nav">
+          <button id="prev" type="button" aria-label="Previous day" disabled>←</button>
+          <label class="visually-hidden" for="date">Choose a date</label><input id="date" type="date" min="0001-01-02" max="9999-12-31" disabled>
+          <button id="next" type="button" aria-label="Next day" disabled>→</button>
+          <button id="today" type="button" disabled>Today</button>
+        </div>
+      </div>
+      <div class="summary" id="counts" hidden></div>
+      <button id="toggle-filters" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+      <div id="filters" class="filters">
+        <label>Search schedule<input id="search" type="search" placeholder="Student, room, booking ID…" disabled></label>
+        <label>Tutor<select id="tutor" disabled><option value="">All tutors</option></select></label>
+        <label>Show<select id="filter" disabled><option value="all">All statuses</option><option value="booked">Booked</option><option value="changed">Changed after cutoff</option><option value="history">History</option></select></label>
+      </div>
+      <div id="schedule" aria-busy="true"><p class="empty">Loading the register…</p></div>
+    </section>
+    <section class="import-panel" aria-labelledby="import-title">
+      <div class="panel-head"><div><p class="eyebrow">IMPORT</p><h2 id="import-title">Rows not loaded</h2></div></div>
+      <div id="held"><p class="empty">Loading…</p></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>BRIGHT PATH / SCHEDULING</span><span id="clock"></span></footer>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <header class="dialog-head"><div><p class="eyebrow" id="editor-kicker">BOOKING REGISTER</p><h2 id="editor-title"></h2></div><button class="icon" id="close-editor" type="button" aria-label="Close form">×</button></header>
+      <p class="sub" id="editor-context" hidden></p>
+      <div class="form-grid" id="fields"></div>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="abandon" type="button">Back</button><button id="submit" class="primary" type="submit">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
