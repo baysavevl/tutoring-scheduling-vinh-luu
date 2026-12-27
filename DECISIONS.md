@@ -108,6 +108,10 @@ the database. Rules that need a clock, or that the owner may still correct, are 
 | Opening hours, and not in the past | Code | The hours are my assumption, and the past needs a clock |
 | The 4-hour charge and the 16:00 cut-off | Code | They mark a booking. They never block one |
 
+**The rules are not settings.** There is no screen to change the 6 or the 16:00. The owner wants the limit
+enforced, and a setting that Mai can raise on a desperate day is the spreadsheet again. The pinned "today" is
+the only setting (`BRIGHTPATH_NOW`).
+
 **API**
 
 | Call | Does |
@@ -147,6 +151,8 @@ when notice was given, so charges and tutor pay can be worked out later.
 
 - "The tutor was told" is assumed from the 16:00 cut-off. Nothing records a message being sent.
 - A late cancellation is marked as charged, but the tool does not say that the tutor is still paid.
+- Changing the limit of 6 means editing the schema, the number in `register.py`, two messages and the tests.
+- Moving a lesson to another tutor does not check the subject. Maths can become Physics with no warning.
 - For a 09:00 lesson, free cancellation ends at 05:00 and Mai starts at 07:00. Until families can cancel
   without her, no message will reach that tutor in time.
 - A held row cannot be settled in the tool, and it does not hold its slot.
