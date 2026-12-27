@@ -76,3 +76,10 @@ def test_mark_no_show_keeps_slot(api, monkeypatch):
     row = api.get("/days/2026-03-06").json()["bookings"][0]
     assert row["no_show_at"] == "2026-03-06T10:00:00"
     assert row["changed_after_final"]
+
+
+def test_an_unreachable_database_is_a_503(monkeypatch):
+    monkeypatch.setattr("app.db.DATABASE_URL", "postgresql://postgres@127.0.0.1:1/none")
+    response = TestClient(app).get("/catalog")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "The schedule database is temporarily unavailable."

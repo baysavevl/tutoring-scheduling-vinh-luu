@@ -1,5 +1,4 @@
 """HTTP layer: shapes in, shapes out. The rules live in register.py and schema.sql."""
-import os
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -36,11 +35,8 @@ Identifier = Annotated[Text, StringConstraints(min_length=1)]
 
 
 def connection():
-    url = os.environ.get("DATABASE_URL_POOLED") or os.environ.get("DATABASE_URL")
-    if not url and os.environ.get("VERCEL") == "1":
-        raise HTTPException(503, "The hosted database has not been configured.")
     try:
-        conn = db.connect(url)
+        conn = db.connect()
     except OperationalError:
         raise HTTPException(503, "The schedule database is temporarily unavailable.") from None
     with conn:
