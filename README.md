@@ -39,20 +39,22 @@ Set `BRIGHTPATH_NOW=2026-03-06T08:00` to change it. Use `/docs` for the interact
 - Book a lesson, or open **Details** to add a partner, move, cancel or record a no-show. For changes,
   enter when notice was received if it arrived earlier. Cancellation shows whether a charge applies.
 - Export rows that broke a rule are listed under their own day with the reason. They are read-only.
-- The app does not send messages or collect payment. There is no login, so keep the server on
-  loopback.
+- The app does not send messages or collect payment. There is no login, so do not put real family
+  data on a public server.
 
-### Deploy on Vercel
+### Hosted demo
 
-`vercel.json` selects the FastAPI framework and includes the front-desk assets in the function.
-Connect a dedicated PostgreSQL database to the Vercel project and set `DATABASE_URL` for the
-production environment. The API prefers `DATABASE_URL_POOLED` when supplied. Seed the dedicated
-**empty** database once from a trusted local checkout using its direct connection string and
-`python -m app.seed`. Never configure the deployment to seed on every build or request.
+https://tutoring-scheduling-vinh-luu.vercel.app runs on Vercel with its own free Neon Postgres. It
+holds only the synthetic data from the brief. There is no login, so anyone with the link can change
+it. Every push to `main` deploys a new version, and an older one can be promoted in the Vercel
+dashboard. All versions share one database.
 
-Do not connect real student data to an unauthenticated public deployment. If you open a hosted
-review demo to the public, use only the assignment's synthetic data in an isolated database.
-The CSVs, local environment files, and `DECISIONS.md` are excluded from Vercel CLI uploads.
+To set up another copy, connect an **empty** Postgres to the Vercel project as `DATABASE_URL`, then
+load it once from your machine:
+
+```bash
+DATABASE_URL="<direct connection string>" python -m app.seed   # erases that database first
+```
 
 ## What I saw
 
