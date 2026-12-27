@@ -76,6 +76,13 @@
         <label>Tutor<select id="tutor" disabled><option value="">All tutors</option></select></label>
         <label>Status<select id="filter" disabled><option value="all">All statuses</option><option value="booked">Booked</option><option value="changed">Changed after cutoff</option><option value="history">History</option></select></label>
       </div>
+      <div class="results-bar" id="results-bar" hidden>
+        <p id="result-count" role="status"></p>
+        <button id="history" type="button" aria-pressed="false" aria-controls="schedule" title="Show moved, cancelled and no-show bookings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l4 2"/></svg>
+          History only
+        </button>
+      </div>
       <div id="schedule" aria-busy="true"><p class="empty">Loading the schedule&hellip;</p></div>
     </section>
     <details class="import-panel" id="import-panel" hidden>
@@ -90,7 +97,7 @@
   <footer class="wrap footer"><span>Bright Path Learning Centre</span><a href="/docs">API docs <span aria-hidden="true">&#8599;</span></a></footer>
   <dialog id="editor" aria-labelledby="editor-title" aria-describedby="editor-context">
     <form id="edit-form">
-      <header class="dialog-head"><div><p class="eyebrow" id="editor-kicker">Booking register</p><h2 id="editor-title"></h2></div><button class="icon" id="close-editor" type="button" aria-label="Close form">&times;</button></header>
+      <header class="dialog-head"><div><p class="eyebrow" id="editor-kicker">Booking register</p><h2 id="editor-title" tabindex="-1"></h2></div><button class="icon" id="close-editor" type="button" aria-label="Close form">&times;</button></header>
       <p class="sub" id="editor-context" hidden></p>
       <div class="form-grid" id="fields"></div>
       <p class="error" id="form-error" role="alert" hidden></p>
