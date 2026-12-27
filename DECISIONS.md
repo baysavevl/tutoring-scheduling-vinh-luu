@@ -100,8 +100,20 @@ drives in for a cancelled lesson.
 - A held row cannot be settled in the tool, and it does not hold its slot.
 
 **Where the AI assistant helped.** I used Claude Code for most of the code, the tests and the first draft of these
-notes. Separate sessions then checked my reading and tried to break the code. One found that a family could avoid
-the charge by backdating the notice to before the booking existed. That is now fixed and tested.
+notes. I set up the skills, folders and Git repository, then ran several sessions, each with its own task:
+
+```mermaid
+flowchart TD
+    V["Me<br/>set up, choose, approve"] <--> M["Main session<br/>builds, coordinates, merges"]
+    M <--> R["Requirements<br/>reads the brief alone"]
+    M <--> D["Data<br/>checks every row alone"]
+    M <--> C["Code and UI<br/>tries to break it, builds the screen"]
+    M --> T["Tests and a fresh clone"]
+    T -->|"fix and repeat"| M
+```
+
+The checkers formed their own view before reading mine. One found that a family could avoid the charge by backdating
+the notice to before the booking existed. That is now fixed and tested.
 
 **A suggestion I threw away.** An early design had a `sessions` table for tutor, room and time, with student bookings
 under it. A session must be released when its last student cancels. Forget that once and an empty room stays blocked.
