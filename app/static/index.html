@@ -3,53 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bright Path lesson schedule and change register.">
-  <title>Bright Path Scheduling</title>
+  <meta name="description" content="Bright Path's front desk workspace for lesson bookings and schedule changes.">
+  <meta name="theme-color" content="#f3f6f3">
+  <title>Lesson Schedule | Bright Path</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/styles.css">
   <script src="/assets/schedule.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#schedule-workspace">Skip to schedule</a>
   <header class="masthead">
     <div class="wrap mast-inner">
-      <a class="brand" href="/" aria-label="Bright Path, scheduling home"><span class="brand-mark" aria-hidden="true">BP</span><span>Bright Path<small>LEARNING CENTRE</small></span></a>
-      <a class="api-link" href="/docs">API docs <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="/" aria-label="Bright Path, scheduling home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-3-2-5.5-2-9-1v12c3.5-1 6-1 9 1 3-2 5.5-2 9-1V6c-3.5-1-6-1-9 1v12M12 2v2"/></svg></span>
+        <span>Bright Path<small>Learning Centre</small></span>
+      </a>
+      <div class="workspace-meta"><span class="demo-label">Demo mode</span><span id="clock">Da Nang time</span></div>
     </div>
   </header>
   <main class="wrap">
     <section class="cover" aria-labelledby="title">
-      <div><p class="eyebrow"><span class="dot"></span> FRONT DESK / DA NANG TIME</p><h1 id="title">Schedule.</h1><p class="intro">Book, move and cancel lessons, and see every change.</p></div>
-      <button class="primary" id="new" type="button" disabled><span aria-hidden="true">＋</span> Book a lesson</button>
+      <div class="cover-copy">
+        <p class="eyebrow">Front desk workspace</p>
+        <h1 id="title">Lesson <em>schedule</em></h1>
+        <p class="intro">Plan the day, book lessons and keep track of changes.</p>
+        <button class="primary" id="new" type="button" disabled><span aria-hidden="true">+</span> Book a lesson</button>
+      </div>
+      <svg class="cover-art" viewBox="0 0 360 198" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#8bc4ae" stroke-opacity=".35">
+          <ellipse cx="196" cy="100" rx="139" ry="65" transform="rotate(-15 196 100)"/>
+          <ellipse cx="196" cy="100" rx="159" ry="83" transform="rotate(-15 196 100)" stroke-dasharray="3 6"/>
+        </g>
+        <path d="M67 66h16m-8-8v16m231 62h20m-10-10v20M277 21h12m-6-6v12" stroke="#9bd8bb" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="102" cy="143" r="4" fill="#9bd8bb"/><circle cx="320" cy="57" r="3" fill="#9bd8bb"/>
+        <g transform="translate(123 30) rotate(-8 76 67)">
+          <rect x="7" y="9" width="150" height="128" rx="17" fill="#132c27"/>
+          <rect width="150" height="128" rx="16" fill="#f4f8f2"/>
+          <path d="M0 16A16 16 0 0 1 16 0h118a16 16 0 0 1 16 16v19H0Z" fill="#a5d9c1"/>
+          <path d="M39-6V11m72-17v17" stroke="#295a4a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M26 57h19m20 0h19m20 0h19M26 78h19m59 0h19M26 99h19m20 0h19" stroke="#b7cfc4" stroke-width="5" stroke-linecap="round"/>
+          <rect x="59" y="67" width="31" height="23" rx="7" fill="#26634e"/>
+          <path d="m69 78 4 4 7-8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(263 136)">
+          <circle r="28" fill="#a5d9c1" stroke="#234e40" stroke-width="4"/>
+          <path d="M0-12v13l9 5" fill="none" stroke="#234e40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
     </section>
     <p class="visually-hidden" id="announce" role="status"></p>
     <div id="flash" class="flash" hidden></div>
-    <section class="ledger" aria-labelledby="date-heading">
+    <section class="ledger" id="schedule-workspace" aria-labelledby="date-heading" tabindex="-1">
       <div class="ledger-head">
-        <div><p class="eyebrow"><span id="day-state">DAILY SCHEDULE</span></p><h2 id="date-heading">Loading schedule…</h2><p id="final" class="sub"></p></div>
-        <div class="date-nav">
-          <button id="prev" type="button" aria-label="Previous day" disabled>←</button>
+        <div>
+          <p class="eyebrow">Daily agenda</p>
+          <h2 id="date-heading">Loading schedule&hellip;</h2>
+          <div class="day-meta"><span id="day-state" class="day-state" hidden></span><p id="final" class="sub"></p></div>
+        </div>
+        <div class="date-nav" role="group" aria-label="Schedule date">
+          <button id="prev" type="button" aria-label="Previous day" disabled>&larr;</button>
           <label class="visually-hidden" for="date">Choose a date</label><input id="date" type="date" min="0001-01-02" max="9999-12-31" disabled>
-          <button id="next" type="button" aria-label="Next day" disabled>→</button>
-          <button id="today" type="button" disabled>Today</button>
+          <button id="next" type="button" aria-label="Next day" disabled>&rarr;</button>
+          <button id="today" type="button" aria-label="Go to today in demo time" disabled>Today</button>
         </div>
       </div>
-      <div class="summary" id="counts" hidden></div>
-      <button id="toggle-filters" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
-      <div id="filters" class="filters">
-        <label>Search schedule<input id="search" type="search" placeholder="Student, room, booking ID…" disabled></label>
+      <dl class="summary" id="counts" hidden aria-label="Full-day totals"></dl>
+      <div class="filters" role="group" aria-label="Filter lessons">
+        <label>Search schedule<span class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+          <input id="search" type="search" placeholder="Student, tutor, room or ID" disabled>
+        </span></label>
         <label>Tutor<select id="tutor" disabled><option value="">All tutors</option></select></label>
-        <label>Show<select id="filter" disabled><option value="all">All statuses</option><option value="booked">Booked</option><option value="changed">Changed after cutoff</option><option value="history">History</option></select></label>
+        <label>Status<select id="filter" disabled><option value="all">All statuses</option><option value="booked">Booked</option><option value="changed">Changed after cutoff</option><option value="history">History</option></select></label>
       </div>
-      <div id="schedule" aria-busy="true"><p class="empty">Loading the register…</p></div>
+      <div class="results-bar" id="results-bar" hidden>
+        <p id="result-count" role="status"></p>
+        <button id="history" type="button" aria-pressed="false" aria-controls="schedule" title="Show moved, cancelled and no-show bookings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l4 2"/></svg>
+          History only
+        </button>
+      </div>
+      <div id="schedule" aria-busy="true"><p class="empty">Loading the schedule&hellip;</p></div>
     </section>
-    <section class="import-panel" aria-labelledby="import-title">
-      <div class="panel-head"><div><p class="eyebrow">IMPORT</p><h2 id="import-title">Rows not loaded</h2></div></div>
-      <div id="held"><p class="empty">Loading…</p></div>
-    </section>
+    <details class="import-panel" id="import-panel" hidden>
+      <summary>
+        <span class="import-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h5l1.5 3h3l1.5-3h5M4 14l3-8h10l3 8v6H4z"/></svg></span>
+        <span class="import-copy"><strong>Import review</strong><small id="import-caption"></small></span>
+        <span class="chevron" aria-hidden="true"></span>
+      </summary>
+      <div id="held"></div>
+    </details>
   </main>
-  <footer class="wrap footer"><span>BRIGHT PATH / SCHEDULING</span><span id="clock"></span></footer>
-  <dialog id="editor" aria-labelledby="editor-title">
+  <footer class="wrap footer"><span>Bright Path Learning Centre</span><a href="/docs">API docs <span aria-hidden="true">&#8599;</span></a></footer>
+  <dialog id="editor" aria-labelledby="editor-title" aria-describedby="editor-context">
     <form id="edit-form">
-      <header class="dialog-head"><div><p class="eyebrow" id="editor-kicker">BOOKING REGISTER</p><h2 id="editor-title"></h2></div><button class="icon" id="close-editor" type="button" aria-label="Close form">×</button></header>
+      <header class="dialog-head"><div><p class="eyebrow" id="editor-kicker">Booking register</p><h2 id="editor-title" tabindex="-1"></h2></div><button class="icon" id="close-editor" type="button" aria-label="Close form">&times;</button></header>
       <p class="sub" id="editor-context" hidden></p>
       <div class="form-grid" id="fields"></div>
       <p class="error" id="form-error" role="alert" hidden></p>

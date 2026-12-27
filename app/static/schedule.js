@@ -75,9 +75,13 @@ async function loadDay(on, { keepFlash = false } = {}) {
   model.day = null;
   if (!keepFlash) flash("");
   $("counts").hidden = true;
-  $("day-state").textContent = "DAILY SCHEDULE";
+  $("results-bar").hidden = true;
+  const state = $("day-state");
+  state.hidden = true;
   $("date-heading").textContent = calendarFmt.format(asDate(on));
   $("final").textContent = "";
+  $("import-panel").hidden = true;
+  $("import-panel").open = false;
   $("held").replaceChildren();
   target.setAttribute("aria-busy", "true");
   target.replaceChildren(el("p", "empty", "Loading schedule…"));
@@ -87,25 +91,28 @@ async function loadDay(on, { keepFlash = false } = {}) {
     model.day = day;
     const closed = asDate(day.day).getUTCDay() === 1;
     const final = model.catalog.now >= day.final_at;
-    $("day-state").textContent = closed ? "MONDAY · CENTRE CLOSED" : final ? "● SCHEDULE FINAL" : "○ SCHEDULE NOT FINAL";
-    $("final").textContent = `Cutoff: ${when(day.final_at)}. ${final ? "Changes at or after the cutoff are marked." : "You can still book or move lessons."}`;
+    state.textContent = closed ? "Centre closed" : final ? "Schedule final" : "Schedule not final";
+    state.classList.toggle("is-final", final && !closed);
+    state.hidden = false;
+    $("final").textContent = closed ? "The centre is closed on Mondays."
+      : `Cutoff: ${when(day.final_at)}.${final ? " Changes at or after the cutoff are flagged." : ""}`;
     const counts = $("counts");
     const all = day.bookings;
     counts.replaceChildren();
-    for (const [count, label, cls] of [
-      [all.filter((b) => b.status === "booked").length, "current bookings"],
-      [all.filter((b) => b.changed_after_final).length, "changed after cutoff", "attention"],
-      [all.filter((b) => b.status !== "booked").length, "history records"],
-      [day.held_from_import.length, "import rows not loaded", "attention"],
+    for (const [count, label] of [
+      [all.filter((b) => b.status === "booked").length, "Current bookings"],
+      [all.filter((b) => b.changed_after_final).length, "Changed after cutoff"],
+      [all.filter((b) => b.status !== "booked").length, "History records"],
+      [day.held_from_import.length, "Import rows held"],
     ]) {
-      const item = el("span", cls);
-      item.append(el("strong", null, count), ` ${label}`);
+      const item = el("div");
+      item.append(el("dt", null, label), el("dd", null, count));
       counts.append(item);
     }
     counts.hidden = false;
     renderSchedule();
     renderHeld(day.held_from_import);
-    $("announce").textContent = `Loaded ${all.length} bookings.`;
+    $("results-bar").hidden = false;
   } catch (error) {
     if (pending !== model.request) return;
     const hint = el("div", "empty", "Could not load the schedule. ");
@@ -135,10 +142,25 @@ function visibleBookings() {
 function renderSchedule() {
   if (!model.day) return;
   const rows = visibleBookings();
+  const total = model.day.bookings.length;
+  const historyOnly = $("filter").value === "history";
+  $("history").setAttribute("aria-pressed", String(historyOnly));
+  $("result-count").textContent = `${rows.length} of ${total} ${total === 1 ? "booking" : "bookings"}${historyOnly ? " \u00b7 History only" : ""}`;
   const target = $("schedule");
   if (!rows.length) {
     const closed = asDate(model.day.day).getUTCDay() === 1;
-    target.replaceChildren(el("p", "empty", model.day.bookings.length ? "No bookings match these filters." : closed ? "The centre is closed on Mondays. No bookings can be made." : "No bookings for this date."));
+    const filtered = model.day.bookings.length > 0;
+    const empty = el("div", "empty empty-state");
+    empty.append(el("h3", null, filtered ? "No matching bookings" : closed ? "No Monday lessons" : "No lessons on this date"),
+      el("p", null, filtered ? "Try a different search or clear your filters."
+        : closed ? "Choose another date to view or book lessons." : "Choose another date or book a new lesson."));
+    if (filtered) empty.append(button("Clear filters", () => {
+      $("search").value = $("tutor").value = "";
+      $("filter").value = "all";
+      renderSchedule();
+      $("search").focus();
+    }));
+    target.replaceChildren(empty);
     return;
   }
   const head = el("div", "list-head");
@@ -157,10 +179,7 @@ function renderSchedule() {
     who.append(el("small", null, `#${row.id}${link}`));
     const where = el("div", "where", row.tutor);
     where.append(el("small", null, `Room ${row.room_id}`));
-    const flag = el("div", "flag");
-    flag.append(el("span", `badge ${row.status === "booked" ? "" : "closed"}`, states[row.status]));
-    if (row.changed_after_final) flag.append(el("span", "badge warn", "Changed after cutoff"));
-    if (row.charged_as_late) flag.append(el("span", "badge warn", "Late cancellation · Charge applies"));
+    const flag = bookingFlags(row);
     const action = button("Details", () => openEditor("detail", row), "row-action");
     action.setAttribute("aria-label", `Booking details #${row.id} ${row.student}`);
     item.append(time, who, where, flag, action);
@@ -170,8 +189,10 @@ function renderSchedule() {
 }
 
 function renderHeld(rows) {
+  $("import-panel").hidden = false;
+  $("import-caption").textContent = rows.length ? `${rows.length} held for review on this date` : "No issues on this date";
   if (!rows.length) {
-    $("held").replaceChildren(el("p", "empty", "No held import rows on this date."));
+    $("held").replaceChildren(el("p", "empty", "No import rows were held on this date."));
     return;
   }
   $("held").replaceChildren(...rows.map((held) => {
@@ -237,13 +258,96 @@ function suggestedSlot(selected) {
   return `${tomorrow.toISOString().slice(0, 10)}T09:00`;
 }
 
+function bookingFlags(row, includeNoCharge = false) {
+  const flags = el("div", "flag");
+  flags.append(el("span", `badge ${row.status}`, states[row.status]));
+  if (row.changed_after_final) flags.append(el("span", "badge warn", "Changed after cutoff"));
+  if (row.charged_as_late) flags.append(el("span", "badge warn", "Late cancellation \u00b7 Charge applies"));
+  else if (includeNoCharge && row.status === "cancelled") flags.append(el("span", "badge", "No cancellation charge"));
+  return flags;
+}
+
+function bookingFacts(entries) {
+  const facts = el("dl", "booking-facts");
+  for (const [label, value] of entries) {
+    if (!value) continue;
+    const item = el("div");
+    item.append(el("dt", null, label), el("dd", null, value));
+    facts.append(item);
+  }
+  return facts;
+}
+
+function bookingOverview(row) {
+  const overview = el("div", "wide booking-overview");
+  const guest = model.day.bookings.find((booking) => booking.pair_of === row.id && ["booked", "no_show"].includes(booking.status));
+  const partner = row.pair_of ?? guest?.id;
+  overview.append(el("h3", null, row.student), bookingFlags(row, true), bookingFacts([
+    ["Lesson time", `${when(row.starts_at)} (${row.minutes} min)`],
+    ["Tutor", row.tutor],
+    ["Room", row.room_id],
+    ["Paired booking", partner ? `#${partner}` : null],
+    ["Import reference", row.source_id],
+    ["Booking notes", row.note],
+  ]));
+  return overview;
+}
+
+function bookingHistory(row) {
+  const section = el("section", "wide booking-history");
+  const events = [];
+  if (row.status === "cancelled" || row.status === "moved") {
+    events.push({
+      label: row.status === "cancelled" ? "Cancellation recorded" : "Move recorded",
+      kind: row.status, at: row.closed_at,
+      facts: [["Requested by", { family: "Family", centre: "Centre" }[row.closed_by]], ["Reason", row.close_reason]],
+      link: row.moved_to ? ["Replacement booking", row.moved_to] : null,
+    });
+  }
+  if (row.notice_at) events.push({ label: "Notice received", at: row.notice_at });
+  if (row.no_show_at) events.push({ label: "No-show recorded", kind: "no_show", at: row.no_show_at });
+  if (row.pair_changed_at) events.push({ label: "Took over paired slot", at: row.pair_changed_at,
+    link: row.former_pair_of ? ["Previous lead booking", row.former_pair_of] : null });
+  if (row.moved_from) events.push({ label: "Created as a replacement", link: ["Previous booking", row.moved_from] });
+  events.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
+
+  section.append(el("h3", null, "Booking history"));
+  if (!events.length) {
+    section.append(el("p", "history-hint", "No changes recorded for this booking."));
+    return section;
+  }
+
+  section.append(el("p", "history-hint", "Most recent changes first \u00b7 Da Nang time"));
+  const list = el("ol", "timeline");
+  for (const event of events) {
+    const item = el("li", "timeline-event");
+    if (event.kind) item.classList.add(event.kind);
+    item.append(el("h4", null, event.label));
+    if (event.at) {
+      const time = el("time", null, when(event.at));
+      time.dateTime = `${event.at}+07:00`;
+      item.append(time);
+    }
+    if (event.facts?.some(([, value]) => value)) item.append(bookingFacts(event.facts));
+    if (event.link) {
+      const [label, id] = event.link;
+      const related = model.day.bookings.find((booking) => booking.id === id);
+      const text = `${label} #${id}`;
+      item.append(related ? button(text, () => openEditor("detail", related), "related-booking") : el("p", "history-reference", text));
+    }
+    list.append(item);
+  }
+  section.append(list);
+  return section;
+}
+
 function openEditor(kind, row = {}) {
   const titles = { new: "Book a lesson", detail: "Booking details", move: "Move booking", cancel: "Cancel booking", partner: "Add partner", no_show: "Record no-show" };
   model.editing = { kind, row };
   $("editor-title").textContent = titles[kind];
   $("editor-kicker").textContent = row.id ? `BOOKING #${row.id}` : "BOOKING REGISTER";
   const context = $("editor-context");
-  context.textContent = row.id ? `${row.student} · ${row.tutor} · ${when(row.starts_at)} · ${row.room_id}` : "";
+  context.textContent = row.id && kind !== "detail" ? `${row.student} \u00b7 ${row.tutor} \u00b7 ${when(row.starts_at)} \u00b7 Room ${row.room_id}` : "";
   context.hidden = !context.textContent;
   $("fields").replaceChildren();
   $("form-error").hidden = true;
@@ -254,15 +358,7 @@ function openEditor(kind, row = {}) {
     slotFields({ tutor_id: $("tutor").value, starts_at: suggestedSlot($("date").value) }, true);
     noteField("note", "Notes");
   } else if (kind === "detail") {
-    const lines = [states[row.status], row.changed_after_final ? "Changed after cutoff" : null,
-      row.status === "cancelled" ? row.charged_as_late ? "Late cancellation · Charge applies" : "No cancellation charge" : null,
-      row.pair_of ? `Paired with #${row.pair_of}` : null, row.former_pair_of ? `Took over slot from #${row.former_pair_of}` : null,
-      row.moved_from ? `Moved from #${row.moved_from}` : null, row.moved_to ? `Moved to #${row.moved_to}` : null,
-      row.closed_by ? `Requested by: ${row.closed_by === "family" ? "Family" : "Centre"}` : null,
-      row.notice_at ? `Notice received: ${when(row.notice_at)}` : null, row.closed_at ? `Recorded at: ${when(row.closed_at)}` : null,
-      row.no_show_at ? `No-show recorded at: ${when(row.no_show_at)}` : null,
-      row.close_reason ? `Reason: ${row.close_reason}` : null, row.note ? `Notes: ${row.note}` : null];
-    for (const line of lines.filter(Boolean)) $("fields").append(el("p", "wide", line));
+    $("fields").append(bookingOverview(row), bookingHistory(row));
     if (row.status === "booked") {
       const actions = el("div", "wide detail-actions");
       actions.append(button("Move booking", () => openEditor("move", row)), button("Cancel booking", () => openEditor("cancel", row)));
@@ -285,7 +381,10 @@ function openEditor(kind, row = {}) {
     $("fields").append(el("p", "wide", "A no-show still holds the room and counts toward the tutor's daily limit."));
   }
   if (!$("editor").open) $("editor").showModal();
-  else $("fields").querySelector("input, select, button")?.focus();
+  else {
+    $("editor").scrollTop = 0;
+    (kind === "detail" ? $("editor-title") : $("fields").querySelector("input, select") ?? $("editor-title")).focus();
+  }
 }
 
 async function submitEdit(event) {
@@ -341,7 +440,7 @@ async function init() {
     return;
   }
   for (const tutor of model.catalog.tutors) $("tutor").add(new Option(tutor.name, tutor.id));
-  $("clock").textContent = `Demo clock: ${when(model.catalog.now)}`;
+  $("clock").textContent = `Da Nang: ${when(model.catalog.now)}`;
   for (const id of ["new", "prev", "next", "date", "today", "search", "tutor", "filter"]) $(id).disabled = false;
   await loadDay(dateOf(model.catalog.now));
 }
@@ -354,14 +453,14 @@ $("abandon").addEventListener("click", () => {
   if (["move", "cancel", "partner", "no_show"].includes(kind)) openEditor("detail", row);
   else $("editor").close();
 });
-$("toggle-filters").addEventListener("click", (event) => {
-  const control = event.currentTarget;
-  control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true"));
-});
 $("new").addEventListener("click", () => openEditor("new"));
 $("prev").addEventListener("click", () => stepDay(-1));
 $("next").addEventListener("click", () => stepDay(1));
 $("today").addEventListener("click", () => loadDay(dateOf(model.catalog.now)));
 $("date").addEventListener("change", () => { if ($("date").validity.valid) loadDay($("date").value); });
 for (const id of ["search", "tutor", "filter"]) $(id).addEventListener("input", renderSchedule);
+$("history").addEventListener("click", () => {
+  $("filter").value = $("filter").value === "history" ? "all" : "history";
+  renderSchedule();
+});
 init();

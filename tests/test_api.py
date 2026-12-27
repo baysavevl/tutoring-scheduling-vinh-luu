@@ -42,8 +42,11 @@ def test_bad_requests(api):
 
 
 def test_front_desk_and_catalog(api):
-    assert "Schedule." in api.get("/").text
-    assert api.get("/assets/schedule.js").status_code == 200
+    page = api.get("/")
+    assert page.status_code == 200
+    assert "<title>Lesson Schedule | Bright Path</title>" in page.text
+    for asset in ("styles.css", "schedule.js"):
+        assert api.get(f"/assets/{asset}").status_code == 200
     catalog = api.get("/catalog").json()
     assert catalog["now"] == "2026-03-05T17:00:00"
     assert {row["id"] for row in catalog["tutors"]} == {"T1", "T2"}
