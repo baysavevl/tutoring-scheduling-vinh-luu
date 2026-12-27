@@ -30,12 +30,20 @@ L009 and L010 look like a clash but are Mai's exam pair.
 - **Logins:** whether the family or the centre asked, but not who typed it.
 - **Charges:** when notice was given, and which cancellations were late. It does not yet say that the tutor is still paid.
 
+**How I checked the rules**
+
+- Tests I thought of cover each rule, including people booking at the same moment.
+- Random tests cover what I did not think of. They make up bookings, pairs, moves, cancellations and exports, then
+  compare every answer with the same rules written a second time in plain Python.
+- To check the random tests, I broke five things on purpose in a copy, such as allowing seven bookings. Each was caught.
+
 **Smaller notes**
 
 - Free slots come third because a refusal alone sends Mai back to the spreadsheet.
 - Notice counts from when the family wrote, not from when Mai read it. I store both times.
 - Skip the cancel when moving a pair, and the second student keeps both lessons.
 - A held row does not hold its slot.
+- The export gives one time per cancellation. It could be when the family wrote or when Mai typed it, so I use it for both.
 - The estimates are rough guesses in working days, for me with an AI assistant. Messaging is the least certain, because
   the centre may need WhatsApp's approval.
 - The limit counts bookings, not hours. Six 90-minute lessons are 9 hours and allowed. I would ask whether that is meant.
