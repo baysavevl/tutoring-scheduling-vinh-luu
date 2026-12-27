@@ -9,10 +9,15 @@ Details are in [DECISIONS_APPENDIX.md](DECISIONS_APPENDIX.md).
 
 **What hurts**
 
-- **News reaches tutors too late.** For a 09:00 lesson, free cancellation ends at 05:00. Mai opens the sheet at 07:00.
-- **The sheet forgets.** One lesson says "moved from Sunday". The Sunday booking is gone.
-- **The sheet accepts anything.** Four rule breaks in eight days, including a student with two tutors at once.
+- **A student booked in two places.** The owner's "never again". It is in the export too.
+- **Cancellations reach tutors too late.** They drive in for nothing.
+- **The sheet forgets.** An edit replaces what the tutor was already told.
 - **Only Mai knows the rules,** and she leaves in eight weeks.
+
+**Less obvious**
+
+- For a 09:00 lesson, free cancellation ends at 05:00. Mai opens the sheet at 07:00.
+- The limit did not break because the week was full. Ngoc Anh had seven bookings on Friday and one on Saturday.
 
 **Questions for the owner**
 

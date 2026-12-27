@@ -32,8 +32,7 @@ L009 and L010 look like a clash but are Mai's exam pair.
 
 **Smaller notes**
 
-- The rules did not break because the centre was full. Ngoc Anh had seven bookings on Friday and one on Saturday. That is
-  why free slots come third: a refusal alone sends Mai back to the spreadsheet.
+- Free slots come third because a refusal alone sends Mai back to the spreadsheet.
 - Notice counts from when the family wrote, not from when Mai read it. I store both times.
 - Skip the cancel when moving a pair, and the second student keeps both lessons.
 - A held row does not hold its slot.
