@@ -53,16 +53,25 @@ the tutor had been told.
 - If the tutor is sick, the family does not pay.
 - Cancelled and moved bookings do not count towards the 6. No-shows do.
 
+**Conclusion.** What hurts every day is a change that reaches the tutor too late. Under it is a spreadsheet that
+accepts anything and forgets what it replaced, so I start there.
+
 ## 2. Choose what to build
 
-| | Feature | Mostly helps |
-|---|---|---|
-| **1** | **A register that refuses impossible schedules and keeps every change.** I chose this | Owner, Mai, students |
-| 2 | One current message per tutor, which replaces the last one and shows who has seen it | Tutors |
-| 3 | The whole day on one screen, six rooms side by side, no scrolling | Owner |
-| 4 | A way out when a booking is refused: the tutor's nearest free slot | Mai |
-| 5 | Offer a freed slot to the next family | Mai, families |
-| 6 | Late-cancellation charges and tutor pay | Owner, tutors |
+In priority order. I built only the first.
+
+| | Feature | Mostly helps | What the register already covers | When | Estimate |
+|---|---|---|---|---|---|
+| **1** | **A register that refuses impossible schedules and keeps every change** | Owner, Mai, students | All of it | **Now** | **Built** |
+| 2 | One current message per tutor, which replaces the last one and shows who has seen it | Tutors | Knows what changed after 16:00. Sends nothing | Next week, days 1–2 | 2 days |
+| 3 | A way out when a booking is refused: the tutor's nearest free slot | Mai | Names the booking in the way. Offers no other time | Next week, day 3 | Half a day |
+| 4 | Logins for Mai, the owner and tutors | Whoever covers for Mai | Records "family" or "centre", not which person | Next week, days 3–4 | 1 day |
+| 5 | The whole day on one screen, six rooms side by side | Owner | Lists one day. A busy day needs scrolling | Next week, day 4 | Half a day |
+| 6 | Offer a freed slot to the next family | Mai, families | Frees the slot at once. Tells nobody | After the owner answers | 1–2 days |
+| 7 | Late-cancellation charges and tutor pay | Owner, tutors | Marks late cancellations and keeps the notice time | After the owner answers | 2 days |
+
+Day 5 is for watching Mai use it. The estimates are rough guesses in working days, for me with an AI assistant.
+Messaging is the least certain, because the centre may need WhatsApp's approval and I do not control that.
 
 **The case against me:** cancellations hurt every day, and a double-booked student was noticed twice last
 term. Messaging would ease more pain sooner. I still chose the register because:
@@ -73,15 +82,18 @@ term. Messaging would ease more pain sooner. I still chose the register because:
 - **Until messaging exists, Mai can still send messages by hand.** Nobody can do her checking by hand
   once she leaves in eight weeks.
 
-**What each person gets, and what I leave broken**
+**The trade-off for each person, and what I leave broken**
 
-| Person | Now | Still broken |
-|---|---|---|
-| Owner | Clashes and a seventh booking cannot be saved | A busy day still needs scrolling |
-| Mai | Books, pairs, moves and cancels in one place, and can list what changed after 16:00 | She still messages everyone herself |
-| Whoever covers for Mai | The rules are in the tool, not in Mai's head | No login, so no record of who changed what |
-| Tutors | Mai can check one tutor's day before messaging | **They are not told, and cannot look for themselves** |
-| Families | A clash is refused before they travel | Nobody tells them about a change or a free slot |
+| Person | Gains | Gives up | Still broken |
+|---|---|---|---|
+| Owner | Clashes and a seventh booking cannot be saved | Exceptions, even for a good reason | A busy day needs scrolling |
+| Mai | Books, pairs, moves and cancels in one place, with history | Squeezing one more in on a desperate day | She still messages everyone herself |
+| Whoever covers for Mai | The rules are in the tool, not in Mai's head | The freedom of a spreadsheet | No login, so no record of who changed what |
+| Tutors | Mai can check one tutor's day before messaging | **They wait longest for help** | **They are not told, and cannot look for themselves** |
+| Families | A clash is refused before they travel | A place with a tutor who is already full | Nobody tells them about a change or a free slot |
+
+**Conclusion.** Build the register now and messaging next. Tutors pay for that order, because the wasted trips
+continue until messaging exists.
 
 ## 3. Design and build
 
@@ -132,20 +144,20 @@ the tutor's message matches nothing.
 **Loading the export.** Every row meets the same rules. Thirty load. L008, L027, L032 and L034 are held with
 the reason. I did not pick winners: L008 is held only because it comes after L007 in the file.
 
+**Conclusion.** The database refuses a clash or a seventh booking, whoever writes it. A change after 16:00 adds to
+the record instead of replacing it.
+
 ## 4. Reflect
 
-**With another week, in this order**
+**With another week,** I would build features 2 to 5, in that order:
 
-1. **One current message per tutor.** Sent after 16:00, replaced when something changes, with a "seen"
-   mark so Mai calls only those who have not looked. *Done when no tutor drives in for a cancelled lesson.*
-2. **A way out of a refusal.** On Friday Ngoc Anh is full, so offer the nearest free slot. *Without it, Mai
-   goes back to the spreadsheet when she is desperate.*
-3. **Logins.** Mai books, the owner approves exceptions, tutors see only their own day. *Needed before
-   anyone covers for Mai.*
-4. **The six-room day view**, so the owner sees today without scrolling.
+- **Messages first,** because tutors lose the most today. *Done when no tutor drives in for a cancelled lesson.*
+- **Then a way out of a refusal.** Without it, Mai goes back to the spreadsheet when she is desperate.
+- **Then logins,** before anyone covers for Mai.
+- **Then the six-room view.** The owner wants it, but nobody is harmed while it waits.
 
-Free slots and money wait for the owner's answers about pairs and late moves. The register already stores
-when notice was given, so charges and tutor pay can be worked out later.
+That leaves Mai several weeks to use it and correct it before she goes on leave. Free slots and money wait for the
+owner's answers about pairs and late moves.
 
 **What I know is weak**
 
@@ -168,3 +180,6 @@ booking existed. That is now fixed and tested.
 **A suggestion I threw away.** An early design had a `sessions` table for tutor, room and time, with student
 bookings under it. It makes pairs easy, but a session must be released when its last student cancels.
 Forget that once and an empty room stays blocked. With one table, cancelling the booking *is* freeing the slot.
+
+**Conclusion.** The schedule can now be trusted, but it does not yet reach anyone by itself. This version stops
+wrong bookings. It does not stop wasted trips until messaging is built.
