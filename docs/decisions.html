@@ -28,14 +28,14 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0 3rem;color:var(--muted)
 </style>
 </head>
 <body>
-<header><div class="wrap"><p class="from">Bright Path Learning Centre, scheduling and conflict detection</p><h1>Decisions</h1><div class="intro"><p>I built one thing: a booking register that refuses to save an impossible schedule, and keeps the
-old booking when a lesson is moved or cancelled. The front-desk screen is part of it. It does not
-message tutors, so <strong>a tutor can still drive in for a cancelled lesson</strong>. That is what I would build next.</p></div></div></header>
+<header><div class="wrap"><p class="from">Bright Path Learning Centre, scheduling and conflict detection</p><h1>Decisions</h1><div class="intro"><p>I built one thing: a booking register that refuses an impossible schedule, and keeps the old booking when a
+lesson is moved or cancelled. It does not message tutors, so <strong>a tutor can still drive in for a cancelled
+lesson</strong>. That is what I would build next.</p></div></div></header>
 <nav aria-label="Sections"><div class="wrap"><a href="#1-read-the-situation">1. Read the situation</a><a href="#2-choose-what-to-build">2. Choose what to build</a><a href="#3-design-and-build">3. Design and build</a><a href="#4-reflect">4. Reflect</a></div></nav>
 <main class="wrap">
 <h2 id="1-read-the-situation">1. Read the situation</h2>
-<p><strong>What hurts.</strong> The spreadsheet accepts anything and forgets what it replaced, and only Mai knows the
-rules. In eight days of data the rules were broken four times:</p>
+<p><strong>What hurts.</strong> The spreadsheet accepts anything and forgets what it replaced, and only Mai knows the rules.
+In eight days of data the rules were broken four times:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
 <tr>
@@ -50,7 +50,7 @@ rules. In eight days of data the rules were broken four times:</p>
 </tr>
 <tr>
 <td>L033, L034</td>
-<td>Ngoc Anh is in two rooms at once, Tue 10 March 09:00</td>
+<td>Ngoc Anh is in two rooms at once, Tue 10 March 09:00. L034 repeats L002 with only the tutor changed, so it may be a typing slip</td>
 </tr>
 <tr>
 <td>L018, L021, L022, L024–L027</td>
@@ -58,24 +58,20 @@ rules. In eight days of data the rules were broken four times:</p>
 </tr>
 <tr>
 <td>L032</td>
-<td>A lesson on Mon 9 March, "moved from Sunday". The Sunday booking is not in the export</td>
+<td>A lesson on Mon 9 March, "moved from Sunday". The Sunday booking is gone</td>
 </tr>
 </tbody>
 </table></div>
-<p>L034 looks like a typing slip. It repeats L002 from the week before, with only the tutor changed, and that
-tutor was free. I still hold it for Mai to confirm.</p>
-<p>L009 and L010 look like a clash but are Mai's exam pair. L005 and L017 were cancelled on the day, after
-the tutor had been told.</p>
-<p><strong>Questions for the owner, and what each answer changes</strong></p>
+<p>L009 and L010 look like a clash but are Mai's exam pair.</p>
+<p><strong>Questions for the owner</strong></p>
 <ol>
-<li><strong>Are exam pairs allowed?</strong> You sell one-to-one. <em>If no,</em> I remove the pair endpoint and column.</li>
+<li><strong>Are exam pairs allowed?</strong> You sell one-to-one. <em>If no,</em> I remove them.</li>
 <li><strong>Is a pair one or two of a tutor's 6 bookings?</strong> I count two. <em>If one,</em> partners take no place.</li>
-<li><strong>Is the limit of 6 about bookings or hours?</strong> Six 90-minute lessons are 9 hours and allowed. Ngoc Anh's
-   seven were 7 hours and are not. <em>If hours,</em> the numbered places become a total of minutes.</li>
+<li><strong>Is the limit about bookings or hours?</strong> Six 90-minute lessons are 9 hours and allowed. <em>If hours,</em> I add up
+   minutes instead.</li>
 <li><strong>If a family cancels in time but the tutor was never told, who pays for the trip?</strong> <em>If the centre,</em> I must
    record when each tutor was told.</li>
 <li><strong>Is a late move charged like a late cancellation?</strong> <em>If no,</em> families can move first, then cancel.</li>
-<li><strong>Who covers for Mai?</strong> <em>If someone new,</em> logins come before messaging.</li>
 </ol>
 <p><strong>Where the brief argues with itself</strong></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
@@ -88,7 +84,7 @@ the tutor had been told.</p>
 <tbody>
 <tr>
 <td>Lessons are one-to-one, but Mai puts two students in one slot</td>
-<td>A pair is one lesson with two students. It must be asked for</td>
+<td>A pair is one lesson with two students, and must be asked for</td>
 </tr>
 <tr>
 <td>"If the system allows it, the system is broken", but Mai doubles up</td>
@@ -99,10 +95,6 @@ the tutor had been told.</p>
 <td>Final means "what the tutor was told". Later changes are allowed and marked</td>
 </tr>
 <tr>
-<td>A late cancellation frees the slot, but is charged and the tutor is paid</td>
-<td>The room and time are freed. The money is not</td>
-</tr>
-<tr>
 <td>4 hours' notice, but Mai reads night messages in the morning</td>
 <td>Notice counts from when the family wrote. I store both times</td>
 </tr>
@@ -111,9 +103,7 @@ the tutor had been told.</p>
 <p><strong>Assumptions I invented</strong></p>
 <ul>
 <li>Today is <strong>Thursday 5 March 2026, 17:00</strong>, just after Friday's schedule became final.</li>
-<li>The export was taken on 10 March, so it may include changes made after my "today". It does not say when
-  each row was edited, so I load the rows as they are.</li>
-<li>Lessons run from 09:00 to 21:30, the hours in the export. The brief gives none.</li>
+<li>Lessons run from 09:00 to 21:30, the hours in the export.</li>
 <li>The same name means the same student. With nearly 200 families, that will eventually be wrong.</li>
 <li>If the tutor is sick, the family does not pay.</li>
 <li>Cancelled and moved bookings do not count towards the 6. No-shows do.</li>
@@ -144,66 +134,65 @@ accepts anything and forgets what it replaced, so I start there.</p>
 </tr>
 <tr>
 <td>2</td>
-<td>One current message per tutor, which replaces the last one and shows who has seen it</td>
+<td>One current message per tutor, showing who has seen it</td>
 <td>Tutors</td>
-<td>Knows what changed after 16:00. Sends nothing</td>
-<td>Next week, days 1–2</td>
+<td>Knows what changed after 16:00</td>
+<td>Next week</td>
 <td>2 days</td>
 </tr>
 <tr>
 <td>3</td>
-<td>A way out when a booking is refused: the tutor's nearest free slot</td>
+<td>The nearest free slot when a booking is refused</td>
 <td>Mai</td>
-<td>Names the booking in the way. Offers no other time</td>
-<td>Next week, day 3</td>
+<td>Names the booking in the way</td>
+<td>Next week</td>
 <td>Half a day</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Logins for Mai, the owner and tutors</td>
+<td>Logins</td>
 <td>Whoever covers for Mai</td>
-<td>Records "family" or "centre", not which person</td>
-<td>Next week, days 3–4</td>
+<td>Records "family" or "centre", not who</td>
+<td>Next week</td>
 <td>1 day</td>
 </tr>
 <tr>
 <td>5</td>
-<td>The whole day on one screen, six rooms side by side</td>
+<td>Six rooms side by side on one screen</td>
 <td>Owner</td>
-<td>Lists one day. A busy day needs scrolling</td>
-<td>Next week, day 4</td>
+<td>Lists one day. A busy day scrolls</td>
+<td>Next week</td>
 <td>Half a day</td>
 </tr>
 <tr>
 <td>6</td>
 <td>Offer a freed slot to the next family</td>
 <td>Mai, families</td>
-<td>Frees the slot at once. Tells nobody</td>
+<td>Frees the slot at once</td>
 <td>After the owner answers</td>
 <td>1–2 days</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Late-cancellation charges and tutor pay</td>
+<td>Late charges and tutor pay</td>
 <td>Owner, tutors</td>
-<td>Marks late cancellations and keeps the notice time</td>
+<td>Marks late cancellations</td>
 <td>After the owner answers</td>
 <td>2 days</td>
 </tr>
 </tbody>
 </table></div>
-<p>Day 5 is for watching Mai use it. The estimates are rough guesses in working days, for me with an AI assistant.
-Messaging is the least certain, because the centre may need WhatsApp's approval and I do not control that.</p>
-<p><strong>The case against me:</strong> cancellations hurt every day, and a double-booked student was noticed twice last
-term. Messaging would ease more pain sooner. I still chose the register because:</p>
+<p>The estimates are rough guesses in working days, for me with an AI assistant. Messaging is the least certain,
+because the centre may need WhatsApp's approval.</p>
+<p><strong>The case against me:</strong> cancellations hurt every day, and a double-booked student was noticed twice last term.
+I still chose the register because:</p>
 <ul>
-<li><strong>A message is only as right as the schedule behind it</strong>, and it cannot be taken back. Send that
-  Wednesday automatically and two tutors are told to teach the same child.</li>
+<li><strong>A message is only as right as the schedule behind it.</strong> Send that Wednesday automatically and two tutors are
+  told to teach the same child.</li>
 <li><strong>A change can only be announced if the old booking still exists.</strong> Today it is typed over.</li>
-<li><strong>Until messaging exists, Mai can still send messages by hand.</strong> Nobody can do her checking by hand
-  once she leaves in eight weeks.</li>
+<li><strong>Mai can still send messages by hand.</strong> Nobody can do her checking by hand once she leaves in eight weeks.</li>
 </ul>
-<p><strong>The trade-off for each person, and what I leave broken</strong></p>
+<p><strong>The trade-off for each person</strong></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
 <tr>
@@ -218,11 +207,11 @@ term. Messaging would ease more pain sooner. I still chose the register because:
 <td>Owner</td>
 <td>Clashes and a seventh booking cannot be saved</td>
 <td>Exceptions, even for a good reason</td>
-<td>A busy day needs scrolling</td>
+<td>A busy day scrolls</td>
 </tr>
 <tr>
 <td>Mai</td>
-<td>Books, pairs, moves and cancels in one place, with history</td>
+<td>Everything in one place, with history</td>
 <td>Squeezing one more in on a desperate day</td>
 <td>She still messages everyone herself</td>
 </tr>
@@ -230,34 +219,32 @@ term. Messaging would ease more pain sooner. I still chose the register because:
 <td>Whoever covers for Mai</td>
 <td>The rules are in the tool, not in Mai's head</td>
 <td>The freedom of a spreadsheet</td>
-<td>No login, so no record of who changed what</td>
+<td>No record of who changed what</td>
 </tr>
 <tr>
 <td>Tutors</td>
 <td>Mai can check one tutor's day before messaging</td>
 <td><strong>They wait longest for help</strong></td>
-<td><strong>They are not told, and cannot look for themselves</strong></td>
+<td><strong>They are not told, and cannot look</strong></td>
 </tr>
 <tr>
 <td>Families</td>
 <td>A clash is refused before they travel</td>
 <td>A place with a tutor who is already full</td>
-<td>Nobody tells them about a change or a free slot</td>
+<td>Nobody tells them about a change</td>
 </tr>
 </tbody>
 </table></div>
 <p class="conclusion"><strong>Conclusion.</strong> Build the register now and messaging next. Tutors pay for that order, because the wasted trips
 continue until messaging exists.</p>
 <h2 id="3-design-and-build">3. Design and build</h2>
-<p><strong>Data model.</strong> <code>bookings</code> has one row per student per lesson. <code>held_rows</code> keeps export rows that broke a
-rule. <code>tutors</code>, <code>rooms</code> and <code>students</code> are lists.</p>
-<p><strong>A booking changed after the tutor was told.</strong> Its student, tutor, room and time are never edited. A
-cancellation closes the row. A move closes it and adds a new row pointing back, in one transaction, so a
-refused move changes nothing. Anything added or closed after 16:00 the day before is marked.</p>
-<p><strong>Exam pairs.</strong> The first student's row holds the tutor and room, and the second points at it. If the first
-cancels, the second takes over the slot.</p>
-<p><strong>Where each rule lives.</strong> Rules that must hold when two people click at once, or someone types SQL, are in
-the database. Rules that need a clock, or that the owner may still correct, are in code.</p>
+<p><strong>Data model.</strong> <code>bookings</code> has one row per student per lesson. <code>held_rows</code> keeps export rows that broke a rule.
+In an exam pair, the second student's row points at the first. If the first cancels, the second takes over the slot.</p>
+<p><strong>A booking changed after the tutor was told.</strong> Its student, tutor, room and time are never edited. A cancellation
+closes the row. A move closes it and adds a new row pointing back, in one transaction. Anything added or closed
+after 16:00 the day before is marked.</p>
+<p><strong>Where each rule lives.</strong> Rules that must hold when two people click at once are in the database. Rules that need
+a clock, or that the owner may still correct, are in code.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
 <tr>
@@ -304,87 +291,34 @@ the database. Rules that need a clock, or that the owner may still correct, are 
 </tr>
 </tbody>
 </table></div>
-<p><strong>The rules are not settings.</strong> There is no screen to change the 6 or the 16:00. The owner wants the limit
-enforced, and a setting that Mai can raise on a desperate day is the spreadsheet again. The pinned "today" is
-the only setting (<code>BRIGHTPATH_NOW</code>).</p>
-<p><strong>API</strong></p>
-<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
-<thead>
-<tr>
-<th>Call</th>
-<th>Does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>POST /bookings</code></td>
-<td>Books a lesson</td>
-</tr>
-<tr>
-<td><code>POST /bookings/{id}/partner</code></td>
-<td>Adds a second student, on purpose</td>
-</tr>
-<tr>
-<td><code>POST /bookings/{id}/move</code></td>
-<td>Replaces a booking and keeps the old one</td>
-</tr>
-<tr>
-<td><code>POST /bookings/{id}/cancel</code></td>
-<td>Cancels, and says whether it is charged as late</td>
-</tr>
-<tr>
-<td><code>POST /bookings/{id}/no-show</code></td>
-<td>Records a no-show, which keeps the slot</td>
-</tr>
-<tr>
-<td><code>GET /days/{date}</code></td>
-<td>One day, with its changes and held export rows</td>
-</tr>
-<tr>
-<td><code>GET /catalog</code></td>
-<td>Fills the screen's lists</td>
-</tr>
-</tbody>
-</table></div>
-<p>A refusal is a <code>409</code> with the rule, a plain sentence and any booking in the way.</p>
-<p><strong>Rejected: <code>PATCH /bookings/{id}</code>.</strong> It does what the spreadsheet does today: the old time disappears, and
-the tutor's message matches nothing.</p>
-<p><strong>Loading the export.</strong> Every row meets the same rules. Thirty load. L008, L027, L032 and L034 are held with
-the reason. I did not pick winners: L008 is held only because it comes after L007 in the file.</p>
+<p>There is no screen to change these rules. A limit that Mai can raise on a desperate day is the spreadsheet again.</p>
+<p><strong>API shape.</strong> <code>POST /bookings</code> books. <code>/partner</code>, <code>/move</code>, <code>/cancel</code> and <code>/no-show</code> under a booking change it, and
+<code>GET /days/{date}</code> shows a day. A refusal is a <code>409</code> with the rule and any booking in the way. The rest is in <code>/docs</code>.</p>
+<p><strong>Rejected: <code>PATCH /bookings/{id}</code>.</strong> It does what the spreadsheet does today: the old time disappears.</p>
+<p><strong>The export.</strong> Thirty rows load. L008, L027, L032 and L034 are held with the reason. I did not pick winners: L008
+is held only because it comes after L007 in the file.</p>
 <p class="conclusion"><strong>Conclusion.</strong> The database refuses a clash or a seventh booking, whoever writes it. A change after 16:00 adds to
 the record instead of replacing it.</p>
 <h2 id="4-reflect">4. Reflect</h2>
-<p><strong>With another week,</strong> I would build features 2 to 5, in that order:</p>
-<ul>
-<li><strong>Messages first,</strong> because tutors lose the most today. <em>Done when no tutor drives in for a cancelled lesson.</em></li>
-<li><strong>Then a way out of a refusal.</strong> Without it, Mai goes back to the spreadsheet when she is desperate.</li>
-<li><strong>Then logins,</strong> before anyone covers for Mai.</li>
-<li><strong>Then the six-room view.</strong> The owner wants it, but nobody is harmed while it waits.</li>
-</ul>
-<p>That leaves Mai several weeks to use it and correct it before she goes on leave. Free slots and money wait for the
-owner's answers about pairs and late moves.</p>
+<p><strong>With another week,</strong> I would build features 2 to 5 in that order, then watch Mai use them. Messages come first
+because tutors lose the most today. It is done when no tutor drives in for a cancelled lesson.</p>
 <p><strong>What I know is weak</strong></p>
 <ul>
 <li>"The tutor was told" is assumed from the 16:00 cut-off. Nothing records a message being sent.</li>
-<li>A late cancellation is marked as charged, but the tool does not say that the tutor is still paid.</li>
-<li>Changing the limit of 6 means editing the schema, the number in <code>register.py</code>, two messages and the tests.</li>
 <li>Moving a lesson to another tutor does not check the subject. Maths can become Physics with no warning.</li>
-<li>For a 09:00 lesson, free cancellation ends at 05:00 and Mai starts at 07:00. Until families can cancel
-  without her, no message will reach that tutor in time.</li>
-<li>A held row cannot be settled in the tool, and it does not hold its slot.</li>
 <li>Moving a pair takes three steps. Forget to cancel the second student and they keep both lessons.</li>
+<li>A held row cannot be settled in the tool, and it does not hold its slot.</li>
+<li>Changing the limit of 6 means editing the schema, <code>register.py</code>, two messages and the tests.</li>
 <li>Students and tutors can only be added through the import.</li>
-<li>The import reads "tutor sick" and "exam pair" from free-text notes.</li>
 </ul>
-<p><strong>Where the AI assistant helped.</strong> I used Claude Code for most of the code, the tests and the first draft of
-these notes. Separate sessions then read the brief and the data without seeing my answer, and another tried
-to break the code. It found that a family could avoid the charge by backdating the notice to before the
-booking existed. That is now fixed and tested.</p>
+<p><strong>Where the AI assistant helped.</strong> I used Claude Code for most of the code, the tests and the first draft of these
+notes. Separate sessions then checked my reading and tried to break the code. One found that a family could avoid
+the charge by backdating the notice to before the booking existed. That is now fixed and tested.</p>
 <p><strong>A suggestion I threw away.</strong> An early design had a <code>sessions</code> table for tutor, room and time, with student
-bookings under it. It makes pairs easy, but a session must be released when its last student cancels.
-Forget that once and an empty room stays blocked. With one table, cancelling the booking <em>is</em> freeing the slot.</p>
+bookings under it. A session must be released when its last student cancels. Forget that once and an empty room
+stays blocked. With one table, cancelling the booking <em>is</em> freeing the slot.</p>
 <p class="conclusion"><strong>Conclusion.</strong> The schedule can now be trusted, but it does not yet reach anyone by itself. This version stops
-wrong bookings. It does not stop wasted trips until messaging is built.</p>
+wrong bookings, not wasted trips.</p>
 </main>
 <footer class="wrap">A readable copy of <a href="https://github.com/baysavevl/tutoring-scheduling-vinh-luu/blob/main/DECISIONS.md">DECISIONS.md</a>, which is the version to trust if they differ. <a href="https://github.com/baysavevl/tutoring-scheduling-vinh-luu">Repository</a></footer>
 </body>
