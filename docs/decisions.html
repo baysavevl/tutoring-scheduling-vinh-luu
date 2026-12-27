@@ -252,6 +252,42 @@ stays blocked. With one table, cancelling the booking <em>is</em> freeing the sl
 </tbody>
 </table></div>
 <p>L009 and L010 look like a clash but are Mai's exam pair.</p>
+<p><strong>How the database holds each rule</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One place at a time</td>
+<td>Exclusion constraints compare whole time ranges, so 10:00–11:30 clashes with 11:00–12:00. Back-to-back lessons are fine</td>
+</tr>
+<tr>
+<td>6 bookings a day</td>
+<td>Each booking takes a numbered place from 1 to 6, unique per tutor and day. There is no seventh place</td>
+</tr>
+<tr>
+<td>Pairs</td>
+<td>A foreign key forces the same tutor, room and time. If the first student cancels, the second takes over the slot</td>
+</tr>
+<tr>
+<td>No overwriting</td>
+<td>Triggers refuse deletes, edits to what was agreed, and any change to a closed row</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>More readings and assumptions</strong></p>
+<ul>
+<li>L005 and L017 were cancelled on the day, after the 16:00 cut-off, so the tutor had already been told.</li>
+<li>The schedule is final at 16:00, yet Mai sends it at 07:00 the next morning. I treat 16:00 as the moment the tutor was told.</li>
+<li>A late cancellation frees the room and time, but not the money.</li>
+<li>Cancelled and moved bookings do not count towards the 6. No-shows do.</li>
+<li>The export was taken on 10 March, after my "today". It does not say when each row was edited, so I load the rows as they are.</li>
+<li>The import reads "tutor sick" and "exam pair" from free-text notes. Another export may word them differently.</li>
+</ul>
 <p><strong>The trade-off for each person</strong></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
@@ -296,12 +332,20 @@ stays blocked. With one table, cancelling the booking <em>is</em> freeing the sl
 <li><strong>Logins:</strong> whether the family or the centre asked, but not who typed it.</li>
 <li><strong>Charges:</strong> when notice was given, and which cancellations were late. It does not yet say that the tutor is still paid.</li>
 </ul>
+<p><strong>How I checked the rules</strong></p>
+<ul>
+<li>Tests I thought of cover each rule, including people booking at the same moment.</li>
+<li>Random tests cover what I did not think of. They make up bookings, pairs, moves, cancellations and exports, then
+  compare every answer with the same rules written a second time in plain Python.</li>
+<li>To check the random tests, I broke five things on purpose in a copy, such as allowing seven bookings. Each was caught.</li>
+</ul>
 <p><strong>Smaller notes</strong></p>
 <ul>
 <li>Free slots come third because a refusal alone sends Mai back to the spreadsheet.</li>
 <li>Notice counts from when the family wrote, not from when Mai read it. I store both times.</li>
 <li>Skip the cancel when moving a pair, and the second student keeps both lessons.</li>
 <li>A held row does not hold its slot.</li>
+<li>The export gives one time per cancellation. It could be when the family wrote or when Mai typed it, so I use it for both.</li>
 <li>The estimates are rough guesses in working days, for me with an AI assistant. Messaging is the least certain, because
   the centre may need WhatsApp's approval.</li>
 <li>The limit counts bookings, not hours. Six 90-minute lessons are 9 hours and allowed. I would ask whether that is meant.</li>
