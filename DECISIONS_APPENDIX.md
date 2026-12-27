@@ -13,6 +13,24 @@
 
 L009 and L010 look like a clash but are Mai's exam pair.
 
+**How the database holds each rule**
+
+| Rule | How |
+|---|---|
+| One place at a time | Exclusion constraints compare whole time ranges, so 10:00–11:30 clashes with 11:00–12:00. Back-to-back lessons are fine |
+| 6 bookings a day | Each booking takes a numbered place from 1 to 6, unique per tutor and day. There is no seventh place |
+| Pairs | A foreign key forces the same tutor, room and time. If the first student cancels, the second takes over the slot |
+| No overwriting | Triggers refuse deletes, edits to what was agreed, and any change to a closed row |
+
+**More readings and assumptions**
+
+- L005 and L017 were cancelled on the day, after the 16:00 cut-off, so the tutor had already been told.
+- The schedule is final at 16:00, yet Mai sends it at 07:00 the next morning. I treat 16:00 as the moment the tutor was told.
+- A late cancellation frees the room and time, but not the money.
+- Cancelled and moved bookings do not count towards the 6. No-shows do.
+- The export was taken on 10 March, after my "today". It does not say when each row was edited, so I load the rows as they are.
+- The import reads "tutor sick" and "exam pair" from free-text notes. Another export may word them differently.
+
 **The trade-off for each person**
 
 | Person | Gains | Gives up |
